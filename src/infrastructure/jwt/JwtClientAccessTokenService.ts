@@ -4,7 +4,10 @@ import type {
 } from '@ports/ClientAccessTokenService'
 import { ServerConfig } from '@config/server/server'
 import { inject, injectable } from 'inversify'
-import jwt, { JsonWebTokenError } from 'jsonwebtoken'
+import jwt from 'jsonwebtoken'
+
+const { JsonWebTokenError } = jwt
+
 import { ValidationError } from '@shared/errors/ValidationError'
 import { UnauthorizedError } from '@shared/errors/UnauthorizedError'
 import { AUTH_ERROR_CODES, VALIDATION_ERROR_CODES } from '@shared/errors/ErrorCodes'
