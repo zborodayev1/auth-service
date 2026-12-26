@@ -7,14 +7,16 @@ import type { GeneratedRefreshToken } from './types'
 import { UserRefreshTokenRepository } from '@aggregates/userRefreshToken/UserRefreshTokenRepository'
 import { UserRefreshTokenFactory } from '@factories/UserRefreshTokenFactory'
 import { UserRefreshToken } from '@aggregates/userRefreshToken/UserRefreshToken'
-import { UnitOfWork } from '@ports/UnitOfWork'
 import { AUTH_ERROR_CODES } from '@shared/errors/ErrorCodes'
+
+type RotateResult =
+  | { status: 'rotated'; refresh: GeneratedRefreshToken }
+  | { status: 'already_used' }
+  | { status: 'inactive' }
 
 @injectable()
 export class UserRefreshTokenService {
   constructor(
-    @inject(UnitOfWork) private readonly unitOfWork: UnitOfWork,
-
     @inject(UserRefreshTokenRepository)
     private readonly refreshTokens: UserRefreshTokenRepository,
 
@@ -55,16 +57,26 @@ export class UserRefreshTokenService {
 
   async detectReuse(token: UserRefreshToken): Promise<void> {
     if (token.isUsed()) {
-      await this.refreshTokens.revokeAllBySessionId(token.sessionId)
-
-      throw new UnauthorizedError('Refresh token reuse detected', AUTH_ERROR_CODES.TOKEN_REUSED, {
-        token: token,
-      })
+      await this.revokeSessionForReuse(token.sessionId)
     }
   }
 
-  async rotate(currentToken: UserRefreshToken): Promise<GeneratedRefreshToken> {
-    const markedToken = currentToken.markAsUsed()
+  async revokeSessionForReuse(sessionId: string): Promise<never> {
+    await this.refreshTokens.revokeAllBySessionId(sessionId)
+
+    throw new UnauthorizedError('Refresh token reuse detected', AUTH_ERROR_CODES.TOKEN_REUSED)
+  }
+
+  async rotate(currentToken: UserRefreshToken): Promise<RotateResult> {
+    const { status } = await this.refreshTokens.consumeIfActive(currentToken.id)
+
+    if (status === 'inactive') {
+      return { status: 'inactive' }
+    }
+
+    if (status === 'already_used') {
+      return { status: 'already_used' }
+    }
 
     const refreshData = this.generate()
 
@@ -73,12 +85,9 @@ export class UserRefreshTokenService {
       refresh: refreshData,
     })
 
-    await this.unitOfWork.execute(async () => {
-      await this.refreshTokens.save(markedToken)
-      await this.refreshTokens.save(refreshToken)
-    })
+    await this.refreshTokens.save(refreshToken)
 
-    return refreshData
+    return { status: 'rotated', refresh: refreshData }
   }
 
   generate(): GeneratedRefreshToken {

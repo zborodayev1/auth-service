@@ -1,10 +1,20 @@
 import { injectable, inject } from 'inversify'
 import { UserRefreshToken } from '@aggregates/userRefreshToken/UserRefreshToken'
-import type { UserRefreshTokenRepository } from '@aggregates/userRefreshToken/UserRefreshTokenRepository'
+import type {
+  ConsumeResult,
+  UserRefreshTokenRepository,
+} from '@aggregates/userRefreshToken/UserRefreshTokenRepository'
 
 import { userRefreshTokenToDomain } from '../mappers/UserRefreshTokenMapper'
 import { TransactionContext } from '../TransactionContext'
 import { PrismaRepository } from '../PrismaRepository'
+
+interface RefreshTokenRow {
+  id: string
+  usedAt: Date | null
+  revokedAt: Date | null
+  expiresAt: Date
+}
 
 @injectable()
 export class PrismaUserRefreshTokenRepository
@@ -31,6 +41,42 @@ export class PrismaUserRefreshTokenRepository
         usedAt: token.usedAt,
         revokedAt: token.revokedAt,
       },
+    })
+  }
+
+  async consumeIfActive(id: string): Promise<ConsumeResult> {
+    return this.withAtomicOps(async (tx) => {
+      const rows = await tx.$queryRaw<RefreshTokenRow[]>`
+      SELECT id, "usedAt", "revokedAt", "expiresAt"
+      FROM "UserRefreshToken"
+      WHERE id = ${id}
+      FOR UPDATE
+    `
+
+      const token = rows[0]
+
+      if (!token) {
+        return { status: 'inactive' }
+      }
+
+      if (token.usedAt !== null) {
+        return { status: 'already_used' }
+      }
+
+      const now = new Date()
+
+      if (token.revokedAt !== null || token.expiresAt <= now) {
+        return { status: 'inactive' }
+      }
+
+      await tx.userRefreshToken.update({
+        where: { id },
+        data: {
+          usedAt: now,
+        },
+      })
+
+      return { status: 'consumed' }
     })
   }
 

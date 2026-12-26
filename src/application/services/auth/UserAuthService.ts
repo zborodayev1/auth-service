@@ -41,17 +41,16 @@ export class UserAuthService {
 
   async refresh(rawToken: string): Promise<TokenPair> {
     const token = await this.userRefreshTokenService.requireValid(rawToken)
+
     await this.userRefreshTokenService.detectReuse(token)
 
     const session = await this.sessions.findById(token.sessionId)
+
     if (!session?.isActive()) {
       throw new UnauthorizedError(
         'Session is invalid or has been revoked',
         AUTH_ERROR_CODES.SESSION_EXPIRED,
-        {
-          session: session,
-          token: token,
-        },
+        { session, token },
       )
     }
 
@@ -59,16 +58,31 @@ export class UserAuthService {
 
     if (!project) {
       throw new UnauthorizedError('Invalid token', AUTH_ERROR_CODES.UNAUTHENTICATED, {
-        session: session,
-        token: token,
+        session,
+        token,
       })
     }
 
-    const [refresh] = await this.unitOfWork.execute(async () => {
+    const result = await this.unitOfWork.execute(async () => {
       const r = await this.userRefreshTokenService.rotate(token)
-      await this.sessions.save(session.touch())
-      return [r]
+
+      if (r.status === 'rotated') {
+        await this.sessions.save(session.touch())
+      }
+
+      return r
     })
+
+    if (result.status === 'inactive') {
+      throw new UnauthorizedError(
+        'Refresh token is no longer active',
+        AUTH_ERROR_CODES.TOKEN_EXPIRED,
+      )
+    }
+
+    if (result.status === 'already_used') {
+      return await this.userRefreshTokenService.revokeSessionForReuse(token.sessionId)
+    }
 
     return {
       accessToken: this.accessTokenService.sign(
@@ -77,7 +91,7 @@ export class UserAuthService {
         session.id,
         project.jwtSecret,
       ),
-      refreshToken: refresh.rawRefreshToken,
+      refreshToken: result.refresh.rawRefreshToken,
     }
   }
 

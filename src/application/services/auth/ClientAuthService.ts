@@ -52,15 +52,30 @@ export class ClientAuthService {
       )
     }
 
-    const [refresh] = await this.unitOfWork.execute(async () => {
+    const result = await this.unitOfWork.execute(async () => {
       const r = await this.clientRefreshTokenService.rotate(token)
-      await this.sessions.save(session.touch())
-      return [r]
+
+      if (r.status === 'rotated') {
+        await this.sessions.save(session.touch())
+      }
+
+      return r
     })
+
+    if (result.status === 'inactive') {
+      throw new UnauthorizedError(
+        'Refresh token is no longer active',
+        AUTH_ERROR_CODES.TOKEN_EXPIRED,
+      )
+    }
+
+    if (result.status === 'already_used') {
+      return await this.clientRefreshTokenService.revokeSessionForReuse(token.sessionId)
+    }
 
     return {
       accessToken: this.accessTokenService.sign(session.clientId, session.id),
-      refreshToken: refresh.rawRefreshToken,
+      refreshToken: result.refresh.rawRefreshToken,
     }
   }
 
