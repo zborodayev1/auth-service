@@ -21,7 +21,7 @@ export class UserRefreshTokenService {
     private readonly refreshTokens: UserRefreshTokenRepository,
 
     @inject(UserRefreshTokenFactory)
-    private readonly clientRefreshFactory: UserRefreshTokenFactory,
+    private readonly userRefreshFactory: UserRefreshTokenFactory,
 
     @inject(Hasher)
     private readonly hasher: Hasher,
@@ -80,7 +80,7 @@ export class UserRefreshTokenService {
 
     const refreshData = this.generate()
 
-    const refreshToken = this.clientRefreshFactory.create({
+    const refreshToken = this.userRefreshFactory.create({
       sessionId: currentToken.sessionId,
       refresh: refreshData,
     })
