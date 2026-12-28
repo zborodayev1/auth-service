@@ -8,6 +8,7 @@ import { generateSchemaName, createAndMigrateSchema, dropSchema } from './TestSc
 
 import type { Express } from 'express'
 import { TestTransaction } from './TestTransaction'
+import { ConcurrencyTestTransaction } from './ConcurrencyTestTransaction'
 
 export class TestEnvironment {
   readonly schema: string
@@ -17,6 +18,7 @@ export class TestEnvironment {
   private _container: TestContainer | null = null
   private _database: TestDatabase | null = null
   private _transaction: TestTransaction | null = null
+  private _concurrencyTransaction: ConcurrencyTestTransaction | null = null
 
   constructor() {
     this.schema = generateSchemaName()
@@ -36,6 +38,12 @@ export class TestEnvironment {
     )
 
     this._transaction = new TestTransaction(
+      this._container.container.get(PrismaProvider),
+      this._container.container.get(TransactionContext),
+      this.schema,
+    )
+
+    this._concurrencyTransaction = new ConcurrencyTestTransaction(
       this._container.container.get(PrismaProvider),
       this._container.container.get(TransactionContext),
       this.schema,
@@ -77,6 +85,14 @@ export class TestEnvironment {
     }
 
     return this._transaction
+  }
+
+  get concurrencyTransaction(): ConcurrencyTestTransaction {
+    if (!this._concurrencyTransaction) {
+      throw new Error('TestEnvironment has not been started')
+    }
+
+    return this._concurrencyTransaction
   }
 
   get app(): Express {

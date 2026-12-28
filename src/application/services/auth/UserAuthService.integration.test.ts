@@ -9,6 +9,7 @@ import { AUTH_ERROR_CODES, NOT_FOUND_ERROR_CODES } from '@shared/errors/ErrorCod
 import { integrationTest } from '@tests/helpers/integrationTest'
 import { getDbClient } from '@tests/helpers/getDbClient'
 import { NotFoundError } from '@shared/errors/NotFoundError'
+import { Hasher } from '@ports/Hasher'
 
 const container = environment.container.container
 const service = container.get(UserAuthService)
@@ -116,8 +117,13 @@ describe('UserAuthService', () => {
       const { projectId } = await seedProject(container, clientId)
       const { refreshToken } = await seedUser(container, projectId)
 
-      await getDbClient(container).userRefreshToken.updateMany({
-        where: {},
+      const db = getDbClient(container)
+      const hasher = container.get<Hasher>(Hasher)
+
+      const hash = hasher.hash(refreshToken)
+
+      await db.userRefreshToken.update({
+        where: { hash },
         data: { expiresAt: new Date(0) },
       })
 

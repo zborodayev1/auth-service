@@ -6,6 +6,7 @@ import { environment } from '@tests/setup'
 import { integrationTest } from '@tests/helpers/integrationTest'
 import { seedClient } from '@tests/fixtures/client'
 import { AUTH_ERROR_CODES } from '@shared/errors/ErrorCodes'
+import { Hasher } from '@ports/Hasher'
 
 const container = environment.container.container
 const service = container.get(ClientAuthService)
@@ -113,11 +114,15 @@ describe('ClientAuthService', () => {
     integrationTest('throws REFRESH_TOKEN_EXPIRED for expired token', async () => {
       const { refreshToken } = await seedClient(container)
 
-      await getDbClient(container).refreshToken.updateMany({
-        where: {},
+      const db = getDbClient(container)
+      const hasher = container.get<Hasher>(Hasher)
+
+      const hash = hasher.hash(refreshToken)
+
+      await db.refreshToken.update({
+        where: { hash },
         data: { expiresAt: new Date(0) },
       })
-
       const err = await service.refresh(refreshToken).catch((e: unknown) => e)
 
       expect(err).toBeInstanceOf(UnauthorizedError)
