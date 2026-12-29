@@ -1,9 +1,9 @@
 import { injectable, inject } from 'inversify'
 import { ProjectField } from '@aggregates/projectField/ProjectField'
 import type { ProjectFieldRepository } from '@aggregates/projectField/ProjectFieldRepository'
-import { projectFieldToDomain } from '../mappers/ProjectFieldMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { projectFieldToDomain } from '../../mappers/ProjectFieldMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 @injectable()
 export class PrismaProjectFieldRepository

@@ -2,9 +2,9 @@ import { injectable, inject } from 'inversify'
 import { ProjectRepository } from '@aggregates/project/ProjectRepository'
 import { Project } from '@aggregates/project/Project'
 
-import { projectToDomain } from '../mappers/ProjectMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { projectToDomain } from '../../mappers/ProjectMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 import { Name } from '@valueObjects/Name/Name'
 
 @injectable()

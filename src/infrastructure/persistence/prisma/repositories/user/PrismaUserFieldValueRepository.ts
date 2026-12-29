@@ -1,9 +1,9 @@
 import { injectable, inject } from 'inversify'
 import { UserFieldValue } from '@aggregates/userFieldValue/UserFieldValue'
 import type { UserFieldValueRepository } from '@aggregates/userFieldValue/UserFieldValueRepository'
-import { userFieldValueToDomain } from '../mappers/UserFieldValueMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { userFieldValueToDomain } from '../../mappers/UserFieldValueMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 @injectable()
 export class PrismaUserFieldValueRepository

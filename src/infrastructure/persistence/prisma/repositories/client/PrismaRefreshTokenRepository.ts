@@ -4,10 +4,10 @@ import {
 } from '@aggregates/clientRefreshToken/ClientRefreshTokenRepository'
 import { injectable, inject } from 'inversify'
 
-import { refreshToDomain } from '../mappers/RefreshTokenMapper'
+import { refreshToDomain } from '../../mappers/RefreshTokenMapper'
 import { ClientRefreshToken } from '@aggregates/clientRefreshToken/RefreshToken'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 interface RefreshTokenRow {
   id: string

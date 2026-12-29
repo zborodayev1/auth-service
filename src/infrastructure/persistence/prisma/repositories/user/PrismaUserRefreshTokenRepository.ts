@@ -5,9 +5,9 @@ import type {
   UserRefreshTokenRepository,
 } from '@aggregates/userRefreshToken/UserRefreshTokenRepository'
 
-import { userRefreshTokenToDomain } from '../mappers/UserRefreshTokenMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { userRefreshTokenToDomain } from '../../mappers/UserRefreshTokenMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 interface RefreshTokenRow {
   id: string

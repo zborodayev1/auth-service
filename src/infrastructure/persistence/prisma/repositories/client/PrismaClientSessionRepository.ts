@@ -1,9 +1,9 @@
 import { ClientSession } from '@aggregates/clientSession/ClientSession'
 import type { ClientSessionRepository } from '@aggregates/clientSession/ClientSessionRepository'
 import { injectable, inject } from 'inversify'
-import { sessionToDomain } from '../mappers/SessionMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { sessionToDomain } from '../../mappers/SessionMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 @injectable()
 export class PrismaClientSessionRepository

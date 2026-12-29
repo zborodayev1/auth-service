@@ -1,9 +1,9 @@
 import { injectable, inject } from 'inversify'
 import { PendingAction } from '@aggregates/pendingAction/PendingAction'
 import type { PendingActionRepository } from '@aggregates/pendingAction/PendingActionRepository'
-import { pendingActionToDomain } from '../mappers/PendingActionMapper'
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { pendingActionToDomain } from '../../mappers/PendingActionMapper'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 import { Prisma } from '@generated/prisma/client'
 
 type PrismaPendingActionRow = Prisma.PendingActionGetPayload<Record<string, never>>

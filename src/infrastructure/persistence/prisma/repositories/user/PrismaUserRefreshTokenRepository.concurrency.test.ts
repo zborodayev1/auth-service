@@ -111,7 +111,8 @@ describe('PrismaUserRefreshTokenRepository concurrency', () => {
 
       const [firstResult, secondResult] = await Promise.all([firstPromise, secondPromise])
 
-      expect([firstResult.status, secondResult.status].sort()).toEqual(['already_used', 'consumed'])
+      expect(firstResult.status).toBe('consumed')
+      expect(secondResult.status).toBe('already_used')
 
       const persistedToken = await repository.findById(token.id)
 

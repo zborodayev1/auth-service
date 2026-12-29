@@ -2,10 +2,10 @@ import { ClientRepository } from '@aggregates/client/ClientRepository'
 import { injectable, inject } from 'inversify'
 import { Email } from '@valueObjects/Email/Email'
 import { Client } from '@aggregates/client/Client'
-import { clientToDomain } from '../mappers/ClientMapper'
+import { clientToDomain } from '../../mappers/ClientMapper'
 
-import { TransactionContext } from '../TransactionContext'
-import { PrismaRepository } from '../PrismaRepository'
+import { TransactionContext } from '../../TransactionContext'
+import { PrismaRepository } from '../../PrismaRepository'
 
 @injectable()
 export class PrismaClientRepository extends PrismaRepository implements ClientRepository {
